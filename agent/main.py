@@ -1,25 +1,41 @@
 import csv
+import os
 
-TREE_FILE = "tree/reflection-tree.tsv"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TREE_FILE = os.path.join(BASE_DIR, "..", "tree", "reflection-tree.tsv")
+
 
 def load_tree():
     tree = {}
-    with open(TREE_FILE, newline='', encoding='utf-8') as file:
-        reader = csv.DictReader(file, delimiter='\t')
+
+    with open(TREE_FILE, newline="", encoding="utf-8") as file:
+        reader = csv.DictReader(file, delimiter="\t")
+
         for row in reader:
-            tree[row['id']] = row
+            tree[row["id"]] = row
+
     return tree
 
+
 def ask_question(node):
-    print("\n" + node['text'])
-    options = node['options'].split('|')
-    for i, option in enumerate(options, 1):
+    print("\n" + node["text"])
+
+    options = node["options"].split("|")
+
+    for i, option in enumerate(options, start=1):
         print(f"{i}. {option}")
 
     while True:
         choice = input("Choose an option number: ")
-        if choice.isdigit() and 1 <= int(choice) <= len(options):
-            return options[int(choice)-1]
+
+        if choice.isdigit():
+            choice = int(choice)
+
+            if 1 <= choice <= len(options):
+                return options[choice - 1]
+
+        print("Invalid choice. Try again.")
+
 
 def run_tree(tree):
     current = "START"
@@ -27,72 +43,73 @@ def run_tree(tree):
 
     while current:
         node = tree[current]
-        node_type = node['type']
+        node_type = node["type"]
 
         if node_type == "start":
-            print("\n" + node['text'])
+            print("\n" + node["text"])
             current = "A1_OPEN"
 
         elif node_type == "question":
             answer = ask_question(node)
             answers[current] = answer
 
-            if current == "A1_OPEN":
-                current = "A1_Q_AGENCY_HIGH" if answer in ["Productive", "Mixed"] else "A1_Q_AGENCY_LOW"
+            transitions = {
+                "A1_OPEN": lambda a: "A1_Q_HIGH" if a in ["Productive", "Mixed"] else "A1_Q_LOW",
+                "A1_Q_HIGH": lambda a: "A1_Q2_HIGH",
+                "A1_Q_LOW": lambda a: "A1_Q2_LOW",
+                "A1_Q2_HIGH": lambda a: "A1_R_INT",
+                "A1_Q2_LOW": lambda a: "A1_R_EXT",
 
-            elif current == "A1_Q_AGENCY_HIGH":
-                current = "A1_R_INT"
+                "A2_OPEN": lambda a: "A2_Q_HIGH" if a in ["I helped someone", "I taught someone"] else "A2_Q_LOW",
+                "A2_Q_HIGH": lambda a: "A2_Q2_HIGH",
+                "A2_Q_LOW": lambda a: "A2_Q2_LOW",
+                "A2_Q2_HIGH": lambda a: "A2_R_CONTRIB",
+                "A2_Q2_LOW": lambda a: "A2_R_ENTITLE",
 
-            elif current == "A1_Q_AGENCY_LOW":
-                current = "A1_R_EXT"
+                "A3_OPEN": lambda a: "A3_Q_SELF" if a == "Just me" else "A3_Q_OTHER",
+                "A3_Q_SELF": lambda a: "A3_Q2_SELF",
+                "A3_Q_OTHER": lambda a: "A3_Q2_OTHER",
+                "A3_Q2_SELF": lambda a: "A3_R_SELF",
+                "A3_Q2_OTHER": lambda a: "A3_R_ALTRO",
+            }
 
-            elif current == "A2_OPEN":
-                current = "A2_Q_HIGH" if answer in ["I helped someone", "I supported my team"] else "A2_Q_LOW"
-
-            elif current == "A2_Q_HIGH":
-                current = "A2_R_CONTRIB"
-
-            elif current == "A2_Q_LOW":
-                current = "A2_R_ENTITLE"
-
-            elif current == "A3_OPEN":
-                current = "A3_Q_SELF" if answer == "Just me" else "A3_Q_OTHER"
-
-            elif current == "A3_Q_SELF":
-                current = "A3_R_SELF"
-
-            elif current == "A3_Q_OTHER":
-                current = "A3_R_ALTRO"
+            if current in transitions:
+                current = transitions[current](answer)
 
         elif node_type == "reflection":
-            print("\n" + node['text'])
+            print("\n" + node["text"])
             input("Press Enter to continue...")
 
-            transitions = {
+            reflection_routes = {
                 "A1_R_INT": "BRIDGE_1_2",
                 "A1_R_EXT": "BRIDGE_1_2B",
                 "A2_R_CONTRIB": "BRIDGE_2_3",
                 "A2_R_ENTITLE": "BRIDGE_2_3B",
-                "A3_R_SELF": "SUMMARY",
-                "A3_R_ALTRO": "SUMMARY"
+                "A3_R_SELF": "SUMMARY2",
+                "A3_R_ALTRO": "SUMMARY",
             }
 
-            current = transitions.get(current)
+            current = reflection_routes.get(current)
 
         elif node_type == "bridge":
-            print("\n" + node['text'])
-            current = node['target']
+            print("\n" + node["text"])
+            current = node["target"]
 
         elif node_type == "summary":
-            print("\n" + node['text'])
-            current = "END"
+            print("\n" + node["text"])
+
+            if current == "SUMMARY":
+                current = "END"
+            else:
+                current = "END2"
 
         elif node_type == "end":
-            print("\n" + node['text'])
+            print("\n" + node["text"])
             break
 
         else:
             break
+
 
 if __name__ == "__main__":
     tree = load_tree()

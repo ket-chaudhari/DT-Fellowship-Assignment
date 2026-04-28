@@ -1,26 +1,37 @@
 id	parentId	type	text	options	target	signal
-START	null	start	Good evening. Let's reflect on your day.			
-A1_OPEN	START	question	How would you describe your day overall?	Productive|Difficult|Mixed|Frustrating		
-A1_D1	A1_OPEN	decision		answer=Productive|Mixed:A1_Q_AGENCY_HIGH;answer=Difficult|Frustrating:A1_Q_AGENCY_LOW		
-A1_Q_AGENCY_HIGH	A1_D1	question	When something went well today, what made it happen?	I prepared well|I adapted quickly|Others helped|Luck		
-A1_Q_AGENCY_LOW	A1_D1	question	When things went wrong today, what was your first reaction?	Focus on what I could control|Wait for help|Blame circumstances|Feel stuck		
-A1_R_INT	A1_Q_AGENCY_HIGH	reflection	You recognized your role in shaping outcomes today. That's agency.			axis1:internal
-A1_R_EXT	A1_Q_AGENCY_LOW	reflection	Even difficult days contain choices. Your response still mattered.			axis1:external
-BRIDGE_1_2	A1_R_INT	bridge	Now let's reflect on what you contributed today.		A2_OPEN	
-BRIDGE_1_2B	A1_R_EXT	bridge	Now let's reflect on what you contributed today.		A2_OPEN	
-A2_OPEN	BRIDGE_1_2	question	How did you show up for others today?	I helped someone|I focused only on myself|I expected recognition|I supported my team		
-A2_D1	A2_OPEN	decision		answer=I helped someone|I supported my team:A2_Q_HIGH;answer=I focused only on myself|I expected recognition:A2_Q_LOW		
-A2_Q_HIGH	A2_D1	question	What motivated your contribution today?	Helping the team succeed|Supporting someone struggling|Shared responsibility|Personal pride		
-A2_Q_LOW	A2_D1	question	What frustrated you most today?	Feeling overlooked|Others underperforming|Lack of reward|Too much expected of me		
-A2_R_CONTRIB	A2_Q_HIGH	reflection	You oriented toward contribution today. That mindset builds trust and long-term influence.			axis2:contribution
-A2_R_ENTITLE	A2_Q_LOW	reflection	It's natural to notice unmet expectations, but contribution often restores perspective and momentum.			axis2:entitlement
-BRIDGE_2_3	A2_R_CONTRIB	bridge	Now let's widen the lens. Who did your day impact beyond yourself?		A3_OPEN	
-BRIDGE_2_3B	A2_R_ENTITLE	bridge	Now let's widen the lens. Who did your day impact beyond yourself?		A3_OPEN	
-A3_OPEN	BRIDGE_2_3	question	When you think about today's biggest challenge, who comes to mind first?	Just me|My team|A colleague|Customers or others		
+START	null	start	Good evening. Let's look at your day.			
+A1_OPEN	START	question	How would you describe today overall?	Productive|Difficult|Mixed|Frustrating		
+A1_D1	A1_OPEN	decision		answer=Productive|Mixed:A1_Q_HIGH;answer=Difficult|Frustrating:A1_Q_LOW		
+A1_Q_HIGH	A1_D1	question	When something went well today, what made it happen?	I prepared well|I adapted quickly|Others carried me|Luck		axis1:internal
+A1_Q_LOW	A1_D1	question	When things became difficult, what was your first instinct?	Focus on what I could control|Wait for help|Blame circumstances|Feel stuck		axis1:external
+A1_Q2_HIGH	A1_Q_HIGH	question	How did you respond to unexpected setbacks?	Adjusted strategy|Stayed calm|Depended on others|Avoided responsibility		axis1:internal
+A1_Q2_LOW	A1_Q_LOW	question	What best describes your mindset during setbacks?	I searched for options|I felt powerless|I blamed others|I disengaged		axis1:external
+A1_R_INT	A1_Q2_HIGH	reflection	You consistently recognized your role in shaping outcomes today. That reflects agency and growth mindset.			axis1:internal
+A1_R_EXT	A1_Q2_LOW	reflection	Difficult moments can narrow perspective, but even under pressure, your choices still shape tomorrow.			axis1:external
+BRIDGE_1_2	A1_R_INT	bridge	Now let's shift from personal agency to contribution. What did you give today?		A2_OPEN	
+BRIDGE_1_2B	A1_R_EXT	bridge	Now let's shift from personal agency to contribution. What did you give today?		A2_OPEN	
+
+A2_OPEN	BRIDGE_1_2	question	How did you show up for others today?	I helped someone|I taught someone|I expected recognition|I felt overlooked		
+A2_D1	A2_OPEN	decision		answer=I helped someone|I taught someone:A2_Q_HIGH;answer=I expected recognition|I felt overlooked:A2_Q_LOW		
+A2_Q_HIGH	A2_D1	question	What best motivated your actions?	Helping others succeed|Supporting the team|Shared goals|Personal pride		axis2:contribution
+A2_Q_LOW	A2_D1	question	What frustrated you most today?	Lack of recognition|Others underperforming|Too much expected|Insufficient reward		axis2:entitlement
+A2_Q2_HIGH	A2_Q_HIGH	question	How often did you go beyond your formal role?	Often|Sometimes|Rarely|Only when asked		axis2:contribution
+A2_Q2_LOW	A2_Q_LOW	question	What did you focus on most?	What I deserved|What I lacked|What others owed me|What was unfair		axis2:entitlement
+A2_R_CONTRIB	A2_Q2_HIGH	reflection	You leaned toward contribution today. That orientation builds trust, resilience, and long-term value.			axis2:contribution
+A2_R_ENTITLE	A2_Q2_LOW	reflection	It's natural to notice unmet expectations, but contribution often restores control and momentum.			axis2:entitlement
+BRIDGE_2_3	A2_R_CONTRIB	bridge	Now let's widen the lens beyond yourself. Who did today impact?		A3_OPEN	
+BRIDGE_2_3B	A2_R_ENTITLE	bridge	Now let's widen the lens beyond yourself. Who did today impact?		A3_OPEN	
+
+A3_OPEN	BRIDGE_2_3	question	When reflecting on today's biggest challenge, who comes to mind first?	Just me|My team|A colleague|Customers or others		
 A3_D1	A3_OPEN	decision		answer=Just me:A3_Q_SELF;answer=My team|A colleague|Customers or others:A3_Q_OTHER		
-A3_Q_SELF	A3_D1	question	What mattered most to you today?	My workload|My stress|My recognition|My deadlines		
-A3_Q_OTHER	A3_D1	question	How did others shape your thinking today?	I considered team success|I supported others|I focused on customer outcomes|I mentored someone		
-A3_R_SELF	A3_Q_SELF	reflection	Self-focus is natural under pressure, but meaning often grows when we widen our field of concern.			axis3:self
-A3_R_ALTRO	A3_Q_OTHER	reflection	You demonstrated broader awareness today. Contribution expands when we think beyond ourselves.			axis3:altro
-SUMMARY	A3_R_ALTRO	summary	Today you reflected on your agency, contribution, and broader impact. Growth begins with awareness.			
+A3_Q_SELF	A3_D1	question	What mattered most in that challenge?	My workload|My stress|My goals|My recognition		axis3:self
+A3_Q_OTHER	A3_D1	question	How did others shape your perspective?	I supported teammates|I considered team success|I focused on customer outcomes|I mentored someone		axis3:altro
+A3_Q2_SELF	A3_Q_SELF	question	How often did you think beyond your own immediate needs today?	Rarely|Sometimes|Only when necessary|Almost never		axis3:self
+A3_Q2_OTHER	A3_Q_OTHER	question	What best reflects your broader concern?	Team wellbeing|Customer success|Collective goals|Helping someone grow		axis3:altro
+A3_R_SELF	A3_Q2_SELF	reflection	Self-focus under pressure is human, but deeper meaning often emerges when concern expands outward.			axis3:self
+A3_R_ALTRO	A3_Q2_OTHER	reflection	You demonstrated perspective beyond yourself today. This broader radius often creates stronger meaning and leadership.			axis3:altro
+
+SUMMARY	A3_R_ALTRO	summary	Today's reflection suggests how you balanced agency, contribution, and broader impact. Growth begins with awareness, then intentional practice.			
+SUMMARY2	A3_R_SELF	summary	Today's reflection suggests opportunities to expand agency, contribution, and perspective tomorrow. Awareness is the first step toward growth.			
 END	SUMMARY	end	See you tomorrow.			
+END2	SUMMARY2	end	See you tomorrow.			
